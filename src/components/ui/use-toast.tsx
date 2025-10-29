@@ -1,18 +1,16 @@
 "use client"
 
 import * as React from "react"
-import { ToastProvider, ToastViewport, Toast, ToastTitle, ToastDescription } from "./toast"
+import { Toast, ToastProvider, ToastViewport, ToastTitle, ToastDescription } from "./toast"
 
-const TOAST_LIMIT = 1
-const TOAST_REMOVE_DELAY = 1000000
-
-// Добавил duration сюда
 type ToastProps = {
   title?: string
   description?: string
   variant?: "default" | "destructive"
   duration?: number
 }
+
+const TOAST_LIMIT = 3
 
 const ToastContext = React.createContext<{ toast: (props: ToastProps) => void }>({
   toast: () => {},
@@ -26,22 +24,23 @@ export function Toaster() {
   const [toasts, setToasts] = React.useState<ToastProps[]>([])
 
   const toast = React.useCallback((props: ToastProps) => {
-    setToasts((prev) => [...prev.slice(-TOAST_LIMIT + 1), props])
-    setTimeout(() => setToasts((prev) => prev.slice(1)), TOAST_REMOVE_DELAY)
+    setToasts(prev => [...prev.slice(-TOAST_LIMIT + 1), props])
+    setTimeout(() => {
+      setToasts(prev => prev.slice(1))
+    }, props.duration ?? 3000)
   }, [])
 
   return (
-    <ToastProvider>
-      <ToastContext.Provider value={{ toast }}>
+    <ToastContext.Provider value={{ toast }}>
+      <ToastProvider>
         {toasts.map((t, i) => (
-          // Пробрасываем duration (если undefined — это нормально)
-          <Toast key={i} variant={t.variant} duration={t.duration}>
+          <Toast key={i} variant={t.variant}>
             <ToastTitle>{t.title}</ToastTitle>
             <ToastDescription>{t.description}</ToastDescription>
           </Toast>
         ))}
         <ToastViewport />
-      </ToastContext.Provider>
-    </ToastProvider>
+      </ToastProvider>
+    </ToastContext.Provider>
   )
 }
